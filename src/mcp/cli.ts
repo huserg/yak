@@ -37,13 +37,41 @@ async function getRemote() {
 
 // Never from argv: it would show in `ps` and in the shell history.
 async function readKeyFromStdin(): Promise<string> {
-  if (process.stdin.isTTY) process.stderr.write("Clé pour un agent : ");
-  let text = "";
-  for await (const chunk of process.stdin) {
-    text += chunk;
-    if (process.stdin.isTTY && text.includes("\n")) break;
+  if (!process.stdin.isTTY) {
+    let text = "";
+    for await (const chunk of process.stdin) text += chunk;
+    return text.trim();
   }
-  return text.trim();
+  return readHiddenLine("Clé pour un agent : ");
+}
+
+// Raw mode keeps the terminal from echoing the key as it is typed or pasted.
+function readHiddenLine(prompt: string): Promise<string> {
+  const stdin = process.stdin;
+  process.stderr.write(prompt);
+  stdin.setRawMode(true);
+  stdin.setEncoding("utf8");
+  stdin.resume();
+  return new Promise((resolve, reject) => {
+    let text = "";
+    const done = (error?: Error) => {
+      stdin.off("data", onData);
+      stdin.setRawMode(false);
+      stdin.pause();
+      process.stderr.write("\n");
+      if (error) reject(error);
+      else resolve(text.trim());
+    };
+    const onData = (chunk: string) => {
+      for (const char of chunk) {
+        if (char === "\r" || char === "\n") return done();
+        if (char === "\u0003" || char === "\u0004") return done(new Error("annulé"));
+        if (char === "\u007f" || char === "\b") text = text.slice(0, -1);
+        else text += char;
+      }
+    };
+    stdin.on("data", onData);
+  });
 }
 
 async function login(args: string[]) {

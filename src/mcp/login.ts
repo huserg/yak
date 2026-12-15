@@ -20,13 +20,16 @@ export function parseCallback(
   return { kind, label, secret };
 }
 
-// The key derives fine for any input, so the server is asked: an unknown
-// environment answers 404 like a new one, a broken link answers an error.
-async function verifyWithServer(config: McpConfig): Promise<boolean> {
+export type Verdict = "ok" | "refused" | "unreachable";
+
+// A derived auth key is always well formed, so the server answers 200 or 404
+// to it: any other answer means the server itself failed.
+async function verifyWithServer(config: McpConfig): Promise<Verdict> {
   const secret = secretBytes(config);
-  if (!secret) return false;
+  if (!secret) return "refused";
   const { authKey } = await deriveKeys(secret);
-  return (await pullBlob(authKey, config.baseUrl)).status !== "error";
+  const { status } = await pullBlob(authKey, config.baseUrl);
+  return status === "error" ? "unreachable" : "ok";
 }
 
 function escapeHtml(text: string): string {
@@ -51,7 +54,7 @@ export type LoginOptions = {
   port: number;
   timeoutMs: number;
   configPath?: string;
-  verify?: (config: McpConfig) => Promise<boolean>;
+  verify?: (config: McpConfig) => Promise<Verdict>;
   onReady: (info: { url: string; port: number; state: string }) => void;
 };
 
@@ -74,7 +77,11 @@ export function runLogin(opts: LoginOptions): Promise<McpConfig> {
         kind: linked.kind,
         secret: linked.secret,
       };
-      if (!(await verify(config))) return page(res, 400, "Clé refusée.");
+      const verdict = await verify(config);
+      if (verdict === "refused") return page(res, 400, "Clé refusée.");
+      if (verdict === "unreachable") {
+        return page(res, 502, `Serveur ${baseUrl} injoignable, réessaie.`);
+      }
       writeConfig(config, opts.configPath ?? defaultConfigPath());
       res.on("finish", finish);
       page(res, 200, `Relié à « ${linked.label} ». Tu peux fermer cet onglet.`);

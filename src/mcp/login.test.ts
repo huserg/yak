@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseCallback, runLogin } from "./login";
+import { parseCallback, runLogin, type Verdict } from "./login";
 
 const STATE = "a".repeat(64);
 
@@ -35,7 +35,7 @@ describe("parseCallback", () => {
 
 type Ready = { url: string; port: number; state: string };
 
-function start(verify: () => Promise<boolean>, timeoutMs = 5000) {
+function start(verify: () => Promise<Verdict>, timeoutMs = 5000) {
   const configPath = join(mkdtempSync(join(tmpdir(), "pos-login-")), "mcp.json");
   let resolveReady: (r: Ready) => void;
   const ready = new Promise<Ready>((r) => (resolveReady = r));
@@ -60,7 +60,7 @@ function post(port: number, body: URLSearchParams) {
 
 describe("runLogin", () => {
   it("announces the link url", async () => {
-    const { ready, done } = start(async () => true);
+    const { ready, done } = start(async () => "ok");
     const { url, port, state } = await ready;
     expect(url).toBe(`https://x.test/lier?port=${port}&state=${state}`);
     expect(state).toMatch(/^[0-9a-f]{64}$/);
@@ -69,7 +69,7 @@ describe("runLogin", () => {
   });
 
   it("rejects wrong state and keeps listening", async () => {
-    const { ready, done } = start(async () => true);
+    const { ready, done } = start(async () => "ok");
     const { port, state } = await ready;
     expect((await post(port, params())).status).toBe(400);
     expect((await post(port, params({ state }))).status).toBe(200);
@@ -77,17 +77,29 @@ describe("runLogin", () => {
   });
 
   it("refuses a secret that fails verification", async () => {
-    let ok = false;
-    const { ready, done } = start(async () => ok);
+    let verdict: Verdict = "refused";
+    const { ready, done } = start(async () => verdict);
     const { port, state } = await ready;
     expect((await post(port, params({ state }))).status).toBe(400);
-    ok = true;
+    verdict = "ok";
     expect((await post(port, params({ state }))).status).toBe(200);
     await done;
   });
 
+  it("tells an unreachable server apart from a refused key", async () => {
+    let verdict: Verdict = "unreachable";
+    const { ready, done } = start(async () => verdict);
+    const { port, state } = await ready;
+    const response = await post(port, params({ state }));
+    expect(response.status).toBe(502);
+    expect(await response.text()).toContain("injoignable");
+    verdict = "ok";
+    await post(port, params({ state }));
+    await done;
+  });
+
   it("writes the config on success", async () => {
-    const { ready, done, configPath } = start(async () => true);
+    const { ready, done, configPath } = start(async () => "ok");
     const { port, state } = await ready;
     const response = await post(port, params({ state, kind: "passkey" }));
     expect(await response.text()).toContain("Relié à « Perso »");
@@ -102,7 +114,7 @@ describe("runLogin", () => {
   });
 
   it("ignores GET so the secret never travels in a URL", async () => {
-    const { ready, done } = start(async () => true);
+    const { ready, done } = start(async () => "ok");
     const { port, state } = await ready;
     const response = await fetch(`http://127.0.0.1:${port}/callback?${params({ state })}`);
     expect(response.status).toBe(404);
@@ -111,7 +123,7 @@ describe("runLogin", () => {
   });
 
   it("times out", async () => {
-    const { done } = start(async () => true, 50);
+    const { done } = start(async () => "ok", 50);
     await expect(done).rejects.toThrow("délai dépassé");
   });
 });
