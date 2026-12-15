@@ -1,0 +1,7 @@
+node_modules
+.next
+data
+docs
+.git
+.env.local
+.playwright-mcp

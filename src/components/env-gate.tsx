@@ -1,0 +1,465 @@
+"use client";
+
+// Landing + access screen: shown when no environment is active. Doubles
+// as the public "commercial" page: pitch, feature bullets, legal links.
+import { APP_VERSION } from "@/lib/version";
+import {
+  ArrowRight,
+  ClipboardCheck,
+  Copy,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  KeyRound,
+  ListTodo,
+  LockKeyhole,
+  LogIn,
+  Plus,
+  Timer,
+} from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  formatKey,
+  generateKey,
+  passkeySupported,
+  storeKeyCredential,
+} from "@/lib/env/crypto";
+import { useEnv } from "@/lib/env/store";
+import { CANONICAL_ORIGIN, LEGACY_ORIGIN, LEGACY_RP_ID } from "@/lib/hosts";
+import { Input } from "@/components/ui/input";
+
+// A real credential form: password managers offer to save the key when it
+// is submitted (plus the Credential Management API where available).
+function KeyReveal({
+  keyString,
+  envName,
+  onDone,
+}: {
+  keyString: string;
+  envName: string;
+  onDone: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void storeKeyCredential(envName, keyString).finally(onDone);
+      }}
+    >
+      <p className="text-sm font-semibold">Ta clé d&apos;accès est prête.</p>
+      <p className="text-[13px] text-muted-foreground">
+        En cliquant sur « Entrer », ton gestionnaire de mots de passe
+        proposera de l&apos;enregistrer. Tu peux aussi la copier pour la
+        ranger manuellement.
+      </p>
+      <Input
+        name="username"
+        autoComplete="username"
+        readOnly
+        value={`pos-tracker · ${envName}`}
+        className="text-muted-foreground"
+      />
+      <div className="flex items-center gap-2">
+        <Input
+          name="password"
+          type={visible ? "text" : "password"}
+          autoComplete="new-password"
+          readOnly
+          value={keyString}
+          className="h-10 flex-1 font-mono"
+        />
+        <button
+          type="button"
+          aria-label={visible ? "Masquer la clé" : "Afficher la clé"}
+          onClick={() => setVisible(!visible)}
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground hover:bg-muted"
+        >
+          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+        <button
+          type="button"
+          aria-label="Copier la clé"
+          title={copied ? "Copiée ✓" : "Copier la clé"}
+          onClick={() => {
+            navigator.clipboard?.writeText(keyString);
+            setCopied(true);
+          }}
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground hover:bg-muted"
+        >
+          {copied ? (
+            <ClipboardCheck className="size-4 text-primary" />
+          ) : (
+            <Copy className="size-4" />
+          )}
+        </button>
+      </div>
+      <p className="rounded-xl bg-warn-bg px-3 py-2 text-[13px] text-warn-fg">
+        Cette clé est l&apos;unique accès à tes données, chiffrées avec elle.
+        Perdue = données irrécupérables, personne ne peut la régénérer.
+      </p>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={confirmed}
+          onChange={(e) => setConfirmed(e.target.checked)}
+          className="size-4 accent-primary"
+        />
+        J&apos;ai mis ma clé en lieu sûr
+      </label>
+      <button
+        type="submit"
+        disabled={!confirmed}
+        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
+      >
+        <ArrowRight className="size-4" />
+        Entrer
+      </button>
+    </form>
+  );
+}
+
+export function EnvGate() {
+  const {
+    envs,
+    enterKey,
+    createEnvPasskey,
+    completePasskey,
+    unlockPasskey,
+    switchEnv,
+  } = useEnv();
+  const [mode, setMode] = useState<"home" | "create" | "enter">("home");
+  const [label, setLabel] = useState("");
+  const [keyInput, setKeyInput] = useState("");
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const [pendingCredential, setPendingCredential] = useState<string | null>(
+    null,
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [hasPasskey, setHasPasskey] = useState(false);
+  // Passkeys made before the move are bound to the old domain's RP ID.
+  const [onCanonicalOrigin, setOnCanonicalOrigin] = useState(false);
+
+  useEffect(() => {
+    void passkeySupported().then((supported) => {
+      setHasPasskey(supported);
+      setOnCanonicalOrigin(location.origin === CANONICAL_ORIGIN);
+    });
+  }, []);
+
+  // Primary path: a real browser passkey ("clé d'accès") whose PRF output
+  // is the encryption secret. Fallback: manual base32 key.
+  async function handleCreatePasskey() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const result = await createEnvPasskey(label.trim() || "Perso");
+    setBusy(false);
+    if (result.error) setError(result.error);
+    else if (result.credentialId) setPendingCredential(result.credentialId);
+  }
+
+  async function handleCompletePasskey() {
+    if (busy || !pendingCredential) return;
+    setBusy(true);
+    setError(null);
+    const result = await completePasskey(
+      pendingCredential,
+      label.trim() || "Perso",
+    );
+    setBusy(false);
+    if (result.error) setError(result.error);
+  }
+
+  function handleCreateManual() {
+    setNewKey(formatKey(generateKey()));
+  }
+
+  async function handleUnlockPasskey(rpId?: string) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const result = await unlockPasskey(rpId);
+    setBusy(false);
+    if (result.error) setError(result.error);
+  }
+
+  async function handleEnter(key = keyInput) {
+    if (busy) return;
+    setBusy(true);
+    const result = await enterKey(key);
+    setBusy(false);
+    if (result.error) setError(result.error);
+  }
+
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="flex items-center justify-between px-5 py-3">
+        <span className="text-sm font-bold tracking-tight">
+          Yak <span className="text-primary">shaving... or not!</span>
+        </span>
+        <nav className="flex items-center gap-4 text-xs text-muted-foreground">
+          <Link href="/confidentialite" className="hover:text-foreground">
+            Confidentialité
+          </Link>
+          <Link href="/cgu" className="hover:text-foreground">
+            CGU
+          </Link>
+          <a
+            href="https://huser.network"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-foreground"
+          >
+            Huser Networks
+          </a>
+        </nav>
+      </header>
+
+      <main className="mx-auto grid w-full max-w-4xl flex-1 items-center gap-10 px-5 py-8 md:grid-cols-2 md:py-4">
+        <section className="flex flex-col gap-5">
+          <h1 className="text-3xl leading-tight font-bold md:text-4xl">
+            Tes semaines, tes temps,
+            <br />
+            <span className="text-primary">rien que pour toi.</span>
+          </h1>
+          <p className="text-[15px] text-muted-foreground">
+            Planifie ta semaine, note ton temps en deux taps, prépare ton
+            weekly — le tout chiffré de bout en bout.
+          </p>
+          <ul className="flex flex-col gap-3 text-sm">
+            <li className="flex items-center gap-3">
+              <LockKeyhole className="size-4 shrink-0 text-primary" />
+              Zéro compte, zéro donnée personnelle : ta clé d&apos;accès est
+              ton identité et ton chiffrement.
+            </li>
+            <li className="flex items-center gap-3">
+              <ListTodo className="size-4 shrink-0 text-primary" />
+              Tâches par projet, report automatique, drag &amp; drop,
+              semaines off.
+            </li>
+            <li className="flex items-center gap-3">
+              <Timer className="size-4 shrink-0 text-primary" />
+              Timer, saisie en deux taps, dictée vocale, récap prêt pour ton
+              scrum.
+            </li>
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Le serveur ne stocke que des blobs chiffrés — même
+            l&apos;administrateur ne peut pas lire tes données. Clé perdue =
+            données perdues, par conception.
+          </p>
+        </section>
+
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-xl md:p-6">
+          {newKey ? (
+            <KeyReveal
+              keyString={newKey}
+              envName={label.trim() || "Perso"}
+              onDone={() => {
+                void enterKey(newKey, label.trim() || "Perso");
+              }}
+            />
+          ) : pendingCredential ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm font-semibold">
+                Clé d&apos;accès créée ✓
+              </p>
+              <p className="text-[13px] text-muted-foreground">
+                Dernière étape : confirme avec ta biométrie pour activer le
+                chiffrement de l&apos;environnement.
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleCompletePasskey}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
+              >
+                <Fingerprint className="size-4" />
+                Activer le chiffrement
+              </button>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+            </div>
+          ) : mode === "create" ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm font-semibold">Nouvel environnement</p>
+              <Input
+                placeholder="nom (ex : Boulot, Perso)"
+                value={label}
+                autoFocus
+                onChange={(e) => setLabel(e.target.value)}
+              />
+              {hasPasskey && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleCreatePasskey}
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
+                >
+                  <Fingerprint className="size-4" />
+                  Créer une clé d&apos;accès
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleCreateManual}
+                className={
+                  hasPasskey
+                    ? "flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium hover:bg-muted"
+                    : "flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
+                }
+              >
+                <KeyRound className="size-4" />
+                Clé manuelle
+              </button>
+              {hasPasskey && (
+                <p className="text-xs text-muted-foreground">
+                  La clé d&apos;accès est gérée par ton appareil
+                  (biométrie) et synchronisée par ton trousseau. La clé
+                  manuelle est une chaîne à conserver toi-même.
+                </p>
+              )}
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <button
+                type="button"
+                onClick={() => setMode("home")}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                Retour
+              </button>
+            </div>
+          ) : mode === "enter" ? (
+            <form
+              className="flex flex-col gap-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleEnter();
+              }}
+            >
+              <p className="text-sm font-semibold">J&apos;ai déjà une clé</p>
+              {hasPasskey && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleUnlockPasskey()}
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
+                >
+                  <Fingerprint className="size-4" />
+                  Utiliser ma clé d&apos;accès
+                </button>
+              )}
+              {hasPasskey && onCanonicalOrigin && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleUnlockPasskey(LEGACY_RP_ID)}
+                  className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+                >
+                  Passkey créée sur {LEGACY_RP_ID}
+                </button>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Ou saisis une clé manuelle — le nom de l&apos;environnement
+                arrive avec tes données.
+              </p>
+              <Input
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="XXXX-XXXX-XXXX-…"
+                value={keyInput}
+                autoFocus
+                onChange={(e) => {
+                  setKeyInput(e.target.value);
+                  setError(null);
+                }}
+                className="font-mono"
+              />
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <button
+                type="submit"
+                disabled={busy}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
+              >
+                <LogIn className="size-4" />
+                Ouvrir
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("home")}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                Retour
+              </button>
+            </form>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {envs.length > 0 && (
+                <>
+                  <p className="text-sm font-semibold">Mes environnements</p>
+                  {envs.map((env) => (
+                    <button
+                      key={env.id}
+                      type="button"
+                      onClick={() => void switchEnv(env.id)}
+                      className="flex h-11 items-center justify-between rounded-xl border border-border px-4 text-sm font-medium hover:bg-muted"
+                    >
+                      {env.label}
+                      <ArrowRight className="size-4 text-primary" />
+                    </button>
+                  ))}
+                  <div className="my-1 h-px bg-border" />
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setMode("create")}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
+              >
+                <Plus className="size-4" />
+                Créer un environnement
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("enter")}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-[15px] font-semibold hover:bg-muted"
+              >
+                <KeyRound className="size-4" />
+                J&apos;ai déjà une clé
+              </button>
+              {onCanonicalOrigin && (
+                <a
+                  href={`${LEGACY_ORIGIN}/demenager`}
+                  className="text-center text-xs text-muted-foreground underline-offset-2 hover:underline"
+                >
+                  Environnements restés sur {new URL(LEGACY_ORIGIN).host} ? Les déménager
+                </a>
+              )}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className="px-5 py-3 text-center text-[11px] text-muted-foreground">
+        Yak · un outil{" "}
+        <a
+          href="https://huser.network"
+          target="_blank"
+          rel="noreferrer"
+          className="underline-offset-2 hover:underline"
+        >
+          Huser Networks
+        </a>{" "}
+        · hébergé en Suisse ·{" "}
+        <span className="font-mono">v{APP_VERSION}</span>
+      </footer>
+    </div>
+  );
+}
