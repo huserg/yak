@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db/client";
 import { envBlobs } from "@/lib/db/schema";
 import { clientIp } from "@/lib/server/client-ip";
-import { createEnvBlob, sqlTimestamp } from "@/lib/server/env-blobs";
+import { createEnvBlob, readEnvBlob, sqlTimestamp } from "@/lib/server/env-blobs";
 import {
   createRateLimiter,
   hashAuthKey,
@@ -18,7 +18,7 @@ const requestLimiter = createRateLimiter(60, 60_000);
 const creationLimiter = createRateLimiter(5, 86_400_000);
 
 function rateLimited(request: NextRequest): boolean {
-  return !requestLimiter.allow(clientIp(request.headers.get("x-forwarded-for")), Date.now());
+  return !requestLimiter.allow(clientIp(request.headers), Date.now());
 }
 
 export async function GET(request: NextRequest) {
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   }
   const hash = hashAuthKey(request.headers.get("x-auth-key"));
   if (!hash) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const row = db.select().from(envBlobs).where(eq(envBlobs.userHash, hash)).get();
+  const row = readEnvBlob(db, hash, new Date());
   if (!row) return NextResponse.json({ error: "not found" }, { status: 404 });
   return NextResponse.json({ version: row.version, blob: row.blob });
 }
@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest) {
     .where(eq(envBlobs.userHash, hash))
     .get();
   if (!current) {
-    const client = clientIp(request.headers.get("x-forwarded-for"));
+    const client = clientIp(request.headers);
     if (!creationLimiter.allow(client, now.getTime())) {
       return NextResponse.json({ error: "too many requests" }, { status: 429 });
     }

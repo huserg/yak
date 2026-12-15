@@ -8,4 +8,6 @@ export const envBlobs = sqliteTable("env_blobs", {
   version: integer("version").notNull().default(0),
   blob: text("blob").notNull(),
   updatedAt: text("updated_at").notNull().default(sql`(datetime('now'))`),
+  // Last read, refreshed at most daily; null until the first read.
+  accessedAt: text("accessed_at"),
 });

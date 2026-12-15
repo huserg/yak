@@ -40,10 +40,11 @@ Avant d'exposer ta propre instance, adapte les pages `src/app/cgu` et `src/app/c
 
 Place l'instance derrière un reverse proxy qui ajoute l'adresse du client à `X-Forwarded-For`
 (Caddy, nginx, Traefik). Les limites par client lisent cet en-tête depuis la droite : les proxys
-en adresse privée et les adresses Cloudflare sont sautés, le reste vient du client et est ignoré.
+en adresse privée et un nœud Cloudflare sont sautés, l'entrée suivante est le client. Ce qui est
+plus à gauche vient du client et est ignoré.
 
 `YAK_MAX_ENVIRONMENTS` fixe le nombre d'environnements stockés (50 par défaut). Instance pleine,
-les environnements jamais modifiés depuis leur création et inactifs depuis 30 jours sont
+les environnements jamais modifiés depuis leur création, ni lus ni écrits depuis 30 jours, sont
 supprimés pour faire de la place : le navigateur qui les a créés les renvoie à sa prochaine
 ouverture.
 

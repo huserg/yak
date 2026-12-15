@@ -29,8 +29,7 @@ const CLOUDFLARE_RANGES = [
 
 type Address = ipaddr.IPv4 | ipaddr.IPv6;
 
-function isProxyHop(address: Address): boolean {
-  if (address.range() !== "unicast") return true;
+function isCloudflare(address: Address): boolean {
   return CLOUDFLARE_RANGES.some(
     ([range, bits]) => range.kind() === address.kind() && address.match(range, bits),
   );
@@ -47,19 +46,19 @@ function clientKey(address: Address): string {
 }
 
 /**
- * Entries left of the first public, non-Cloudflare hop (read from the right)
- * are written by the client and ignored. Private hops are trusted proxies.
+ * Reads X-Forwarded-For from the right: private hops are the instance's own
+ * proxies, one Cloudflare edge hop is skipped, and the next entry is the
+ * client. Anything further left was written by the client and is ignored.
  */
-export function clientIp(forwardedFor: string | null): string {
-  const hops = (forwardedFor ?? "")
+export function clientIp(headers: Headers): string {
+  const hops = (headers.get("x-forwarded-for") ?? "")
     .split(",")
     .map((entry) => entry.trim())
     .filter((entry) => ipaddr.isValid(entry))
     .map((entry) => ipaddr.process(entry));
-  let fallback: Address | undefined;
-  for (let index = hops.length - 1; index >= 0; index -= 1) {
-    if (!isProxyHop(hops[index])) return clientKey(hops[index]);
-    fallback = hops[index];
-  }
-  return fallback ? clientKey(fallback) : "unknown";
+  let index = hops.length - 1;
+  while (index > 0 && hops[index].range() !== "unicast") index -= 1;
+  if (index < 0) return "unknown";
+  if (index > 0 && isCloudflare(hops[index])) index -= 1;
+  return clientKey(hops[index]);
 }

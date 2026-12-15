@@ -62,6 +62,15 @@ describe("parseSyncBody", () => {
 });
 
 describe("createRateLimiter", () => {
+  test("drops the oldest clients past maxClients", () => {
+    const limiter = createRateLimiter(1, 60_000, 2);
+    expect(limiter.allow("ip1", 0)).toBe(true);
+    expect(limiter.allow("ip2", 1)).toBe(true);
+    expect(limiter.allow("ip3", 2)).toBe(true);
+    expect(limiter.allow("ip2", 3)).toBe(false);
+    expect(limiter.allow("ip1", 4)).toBe(true);
+  });
+
   test("allows up to the limit within a window, then blocks", () => {
     const limiter = createRateLimiter(3, 60_000);
     expect(limiter.allow("ip1", 0)).toBe(true);

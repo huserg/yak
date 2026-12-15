@@ -22,15 +22,25 @@ export function parseSyncBody(raw: unknown): SyncBody | null {
 
 export type RateLimiter = { allow(id: string, now: number): boolean };
 
-export function createRateLimiter(limit: number, windowMs: number): RateLimiter {
+// Past maxClients, the oldest windows are dropped so memory stays bounded.
+export function createRateLimiter(
+  limit: number,
+  windowMs: number,
+  maxClients = 10_000,
+): RateLimiter {
   const windows = new Map<string, { start: number; count: number }>();
   return {
     allow(id, now) {
       const current = windows.get(id);
       if (!current || now - current.start >= windowMs) {
-        if (windows.size > 10_000) {
+        windows.delete(id);
+        if (windows.size >= maxClients) {
           for (const [key, value] of windows) {
             if (now - value.start >= windowMs) windows.delete(key);
+          }
+          for (const key of windows.keys()) {
+            if (windows.size < maxClients) break;
+            windows.delete(key);
           }
         }
         windows.set(id, { start: now, count: 1 });
