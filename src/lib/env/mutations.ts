@@ -380,6 +380,37 @@ export function updateTimeEntry(
 ): { doc: EnvDoc; error?: string } {
   const parsed = parseTimeLine(line);
   if (isParseError(parsed)) return { doc, error: parsed.error };
+  return rewriteTimeEntry(doc, id, now, (next, entry) => {
+    entry.minutes = parsed.minutes;
+    entry.projectId = ensureProject(next, parsed.project, now);
+    entry.label = parsed.label;
+    entry.rawText = parsed.raw;
+  });
+}
+
+// Keeps the project as is, so its name may contain spaces.
+export function setTimeEntryFields(
+  doc: EnvDoc,
+  id: string,
+  fields: { minutes?: number; label?: string },
+  now = Date.now(),
+): { doc: EnvDoc; error?: string } {
+  return rewriteTimeEntry(doc, id, now, (next, entry) => {
+    entry.minutes = fields.minutes ?? entry.minutes;
+    if (fields.label !== undefined) entry.label = fields.label.trim() || null;
+    const project = projectById(next, entry.projectId)?.name ?? "";
+    entry.rawText = [formatMinutes(entry.minutes), project, entry.label]
+      .filter(Boolean)
+      .join(" ");
+  });
+}
+
+function rewriteTimeEntry(
+  doc: EnvDoc,
+  id: string,
+  now: number,
+  apply: (next: EnvDoc, entry: EnvDoc["timeEntries"][number]) => void,
+): { doc: EnvDoc; error?: string } {
   const next = clone(doc);
   const entry = next.timeEntries.find((e) => e.id === id);
   if (!entry) return { doc, error: "entrée introuvable" };
@@ -389,15 +420,12 @@ export function updateTimeEntry(
     label: entry.label,
     rawText: entry.rawText,
   };
-  entry.minutes = parsed.minutes;
-  entry.projectId = ensureProject(next, parsed.project, now);
-  entry.label = parsed.label;
-  entry.rawText = parsed.raw;
+  apply(next, entry);
   entry.updatedAt = now;
   log(
     next,
     "update",
-    `Temps modifié : « ${before.rawText} » → « ${parsed.raw} » (${entry.date})`,
+    `Temps modifié : « ${before.rawText} » → « ${entry.rawText} » (${entry.date})`,
     { op: "restore", store: "timeEntries", id, before },
     now,
   );

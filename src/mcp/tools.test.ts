@@ -170,6 +170,15 @@ describe("mcp tools", () => {
     expect(state.pushes).toBe(1);
   });
 
+  it("update_time_entry keeps a multi-word project", async () => {
+    const t = addTimeStructured(emptyDoc(), "2026-12-15", 60, "Acme Corp", "review", 2);
+    const { handlers, state } = fakeRemote(t.doc);
+    await handlers.update_time_entry({ id: t.entryId!, minutes: 30, note: "call" });
+    const entry = state.doc.timeEntries[0];
+    expect(entry).toMatchObject({ minutes: 30, label: "call", rawText: "30m Acme Corp call" });
+    expect(state.doc.projects.map((p) => p.name)).toEqual(["Acme Corp"]);
+  });
+
   it("rejects unknown ids without pushing", async () => {
     const { handlers, state } = fakeRemote(seeded().doc);
     await expect(handlers.update_task({ id: "nope", title: "x" })).rejects.toThrow("tâche introuvable");

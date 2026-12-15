@@ -1,4 +1,3 @@
-import { formatMinutes } from "@/lib/format";
 import {
   addTaskStructured,
   addTimeStructured,
@@ -7,13 +6,12 @@ import {
   renameTask,
   setTaskDeadline,
   setTaskPriority,
+  setTimeEntryFields,
   toggleTask,
-  updateTimeEntry,
 } from "@/lib/env/mutations";
 import {
   allProjects,
   findProjectByName,
-  projectById,
   tasksForWeek,
   tasksWithDeadline,
   timeEntriesForWeek,
@@ -80,14 +78,10 @@ function updateEntryFields(
   if (!entry) return { doc, error: ENTRY_NOT_FOUND };
   let next = doc;
   if (input.minutes !== undefined || input.note !== undefined) {
-    const project = projectById(doc, entry.projectId)?.name ?? "";
-    // updateTimeEntry re-parses a "duration project label" line whose project is one word.
-    if (/\s/.test(project)) {
-      return { doc, error: "projet à plusieurs mots : modifie cette entrée dans l'app" };
-    }
-    const label = (input.note ?? entry.label ?? "").trim();
-    const line = `${formatMinutes(input.minutes ?? entry.minutes)} ${project}${label ? ` ${label}` : ""}`;
-    const updated = updateTimeEntry(next, input.id, line);
+    const updated = setTimeEntryFields(next, input.id, {
+      minutes: input.minutes,
+      label: input.note,
+    });
     if (updated.error) return { doc, error: updated.error };
     next = updated.doc;
   }

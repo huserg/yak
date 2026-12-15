@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isValidWeekId,
   addDays,
   addWeeks,
   effectiveCarryOver,
@@ -74,5 +75,19 @@ describe("addWeeks / weeksBetween", () => {
   it("counts weeks between ids", () => {
     expect(weeksBetween("2026-W30", "2026-W33")).toBe(3);
     expect(weeksBetween("2026-W33", "2026-W33")).toBe(0);
+  });
+});
+
+describe("isValidWeekId", () => {
+  it("accepts existing ISO weeks", () => {
+    expect(isValidWeekId("2026-W01")).toBe(true);
+    expect(isValidWeekId("2026-W53")).toBe(true);
+  });
+
+  it("rejects weeks that do not exist", () => {
+    expect(isValidWeekId("2026-W00")).toBe(false);
+    expect(isValidWeekId("2025-W53")).toBe(false);
+    expect(isValidWeekId("2026-W54")).toBe(false);
+    expect(isValidWeekId("2026-51")).toBe(false);
   });
 });

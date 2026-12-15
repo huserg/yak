@@ -25,6 +25,13 @@ export function weekStart(weekId: string): Date {
   return new Date(mondayW1.getTime() + (week - 1) * WEEK_MS);
 }
 
+// Rejects W00, and W53 in a year with 52 ISO weeks.
+export function isValidWeekId(weekId: string): boolean {
+  if (!/^\d{4}-W\d{2}$/.test(weekId)) return false;
+  const start = weekStart(weekId);
+  return isoWeekId(new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate())) === weekId;
+}
+
 export function addWeeks(weekId: string, n: number): string {
   const start = new Date(weekStart(weekId).getTime() + n * WEEK_MS);
   return isoWeekId(new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));

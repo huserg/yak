@@ -1,7 +1,12 @@
 import { z } from "zod";
+import { isValidWeekId } from "@/lib/week";
 import type { Handlers } from "./tools";
 
-const week = z.string().regex(/^\d{4}-W\d{2}$/).describe("ISO week, e.g. 2026-W51");
+const week = z
+  .string()
+  .regex(/^\d{4}-W\d{2}$/)
+  .refine(isValidWeekId, "semaine ISO invalide, ex. 2026-W51")
+  .describe("ISO week, e.g. 2026-W51");
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
 const priority = z.enum(["high", "low"]);
 
