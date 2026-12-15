@@ -1,5 +1,19 @@
 # Changelog
 
+## 2651e — 2026-12-16
+
+- Security: Next.js 16.5.2 and dependency updates for published advisories
+- Sync rate limits count the real client address instead of one the client
+  can forge, IPv6 clients counted per /64
+- New environments limited per client and per day, instance cap set with
+  `YAK_MAX_ENVIRONMENTS`, a full instance reclaims environments never
+  written after creation and idle for 30 days
+- CLI: the key typed at `login --key` is no longer shown, an unreachable
+  server is no longer reported as a refused key
+- Agents: time entries of multi-word projects can be edited, weeks that do
+  not exist are rejected
+- Contributing guide, security policy, code of conduct, issue templates, CI
+
 ## 2651d — 2026-12-15
 
 - yak.huser.network is live, todo.huser.network redirects to it
