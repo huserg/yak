@@ -38,6 +38,15 @@ suffit. Le serveur ne stocke que des blobs chiffrés.
 Avant d'exposer ta propre instance, adapte les pages `src/app/cgu` et `src/app/confidentialite`
 (elles décrivent l'instance officielle) et les origines de `src/lib/hosts.ts`.
 
+Place l'instance derrière un reverse proxy qui ajoute l'adresse du client à `X-Forwarded-For`
+(Caddy, nginx, Traefik). Les limites par client lisent cet en-tête depuis la droite : les proxys
+en adresse privée et les adresses Cloudflare sont sautés, le reste vient du client et est ignoré.
+
+`YAK_MAX_ENVIRONMENTS` fixe le nombre d'environnements stockés (50 par défaut). Instance pleine,
+les environnements jamais modifiés depuis leur création et inactifs depuis 30 jours sont
+supprimés pour faire de la place : le navigateur qui les a créés les renvoie à sa prochaine
+ouverture.
+
 ## Agents (CLI et MCP)
 
 N'importe quel agent découvre Yak via `/.well-known/agent-skills/index.json` et `/llms.txt`.
@@ -72,6 +81,10 @@ Une ligne par entrée, collage multi-lignes supporté :
 ```
 
 Durée (`1h`, `2,5h`, `1h30`, `45m`) + projet + libellé optionnel. Le jour se choisit via les chips LU→DI.
+
+## Contribuer
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md). Failles de sécurité : [SECURITY.md](SECURITY.md).
 
 ## Licence
 
