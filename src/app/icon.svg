@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#111111"/>
-  <text x="32" y="42" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#ffffff" text-anchor="middle">POS</text>
+  <g fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round">
+    <path d="M22 24C13 23 9 17 11 9"/>
+    <path d="M42 24C51 23 55 17 53 9"/>
+  </g>
+  <path fill="#ffffff" d="M18 24Q32 15 46 24L48 40L45 37L46 46L42 42L40 50Q36 55 32 55Q28 55 24 50L22 42L18 46L19 37L16 40Z"/>
+  <path fill="#111111" d="M20 27Q32 20 44 27L41 31L38 28L35 32L32 28L29 32L26 28L23 31Z"/>
+  <circle cx="26.5" cy="36.5" r="2.2" fill="#111111"/>
+  <circle cx="37.5" cy="36.5" r="2.2" fill="#111111"/>
+  <ellipse cx="29" cy="48.5" rx="1.5" ry="1.1" fill="#111111"/>
+  <ellipse cx="35" cy="48.5" rx="1.5" ry="1.1" fill="#111111"/>
 </svg>
