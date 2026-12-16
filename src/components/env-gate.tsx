@@ -241,12 +241,13 @@ export function EnvGate({ enterTo }: { enterTo?: string }) {
         <section className="flex flex-col gap-5">
           <YakLogo className="size-24 md:size-32" />
           <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-6xl">
-            Ta semaine, sans yak&nbsp;shaving.
+            Rase tes yaks, garde la&nbsp;trace.
           </h1>
           <p className="max-w-prose text-base text-muted-foreground md:text-lg">
-            Tes tâches par projet, ton temps passé, ton weekly prêt à copier.
-            Tout est chiffré sur ton appareil avant d&apos;atteindre le
-            serveur.
+            Note tes tâches projet par projet et le temps qu&apos;elles
+            prennent, détours compris. En fin de semaine, ton récap est prêt à
+            copier pour le weekly. Tout est chiffré sur ton appareil : le
+            serveur ne voit jamais ton contenu.
           </p>
         </section>
 
