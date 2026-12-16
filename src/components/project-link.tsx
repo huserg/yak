@@ -17,7 +17,7 @@ export function ProjectLink({
 }) {
   return (
     <Link
-      href={`/projet?p=${projectId}`}
+      href={`/project?p=${projectId}`}
       draggable={false}
       onDoubleClick={(e) => e.stopPropagation()}
       className={cn("truncate hover:underline", className)}

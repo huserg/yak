@@ -98,7 +98,7 @@ export function SemaineScreen() {
         <div className="flex items-center gap-1.5 md:mx-auto md:max-w-2xl">
           <WeekOffToggle weekId={weekId} off={offSet.has(weekId)} />
           <div className="min-w-0 flex-1">
-            <WeekNav weekId={weekId} basePath="/" />
+            <WeekNav weekId={weekId} basePath="/week" />
           </div>
           <TaskSortButton />
           <button

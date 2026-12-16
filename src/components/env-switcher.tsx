@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Layers, X } from "lucide-react";
+import { Check, Layers, Plus, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Kbd } from "@/components/kbd";
@@ -275,6 +276,14 @@ export function EnvSwitcher() {
               </button>
             ))}
           </div>
+          <Link
+            href="/"
+            onClick={close}
+            className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <Plus className="size-4 shrink-0" />
+            Ajouter un environnement
+          </Link>
           {armedEnv && armedEnv.id !== activeId && (
             <p className="text-xs font-medium text-primary">
               Relâche pour basculer sur « {armedEnv.label} »

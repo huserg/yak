@@ -160,7 +160,7 @@ function SortableProjectCard({
           )}
           {withSuivi && (
             <Link
-              href={`/suivi?p=${group.projectId}`}
+              href={`/follow-up?p=${group.projectId}`}
               aria-label={`Suivi de ${group.projectName}`}
               className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             >

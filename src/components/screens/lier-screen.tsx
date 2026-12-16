@@ -45,7 +45,7 @@ export function LierScreen() {
                 value={active.keyString ?? active.secretB64 ?? ""}
               />
               <div className="flex justify-end gap-2">
-                <Button variant="ghost" nativeButton={false} render={<Link href="/" />}>
+                <Button variant="ghost" nativeButton={false} render={<Link href="/week" />}>
                   Annuler
                 </Button>
                 <Button type="submit">Relier</Button>

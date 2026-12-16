@@ -1,4 +1,4 @@
-// Query of the /lier page, opened from the local MCP login command.
+// Query of the /link page, opened from the local MCP login command.
 export function parseLinkParams(
   search: URLSearchParams,
 ): { port: number; state: string } | null {
@@ -10,7 +10,7 @@ export function parseLinkParams(
   return { port, state };
 }
 
-// Shown by both the login command and the /lier page so the user can check
+// Shown by both the login command and the /link page so the user can check
 // the link was started by them before handing over the secret.
 export function linkCode(state: string): string {
   const head = state.slice(0, 6).toUpperCase();

@@ -70,7 +70,7 @@ export function SearchModal() {
   // Enter or the button: every match, grouped by type, on a full page.
   function openPage() {
     if (!canOpenPage) return;
-    go(`/recherche?q=${encodeURIComponent(query.trim())}`);
+    go(`/search?q=${encodeURIComponent(query.trim())}`);
   }
 
   return (
@@ -107,7 +107,7 @@ export function SearchModal() {
             <button
               key={`t-${result.id}`}
               type="button"
-              onClick={() => go(`/?w=${result.createdWeek}`)}
+              onClick={() => go(`/week?w=${result.createdWeek}`)}
               className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-muted"
             >
               <Check
@@ -126,7 +126,7 @@ export function SearchModal() {
             <button
               key={`m-${result.id}`}
               type="button"
-              onClick={() => go(`/suivi?p=${result.projectId}`)}
+              onClick={() => go(`/follow-up?p=${result.projectId}`)}
               className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-muted"
             >
               <NotebookPen className="size-3.5 shrink-0 text-muted-foreground/60" />
@@ -141,7 +141,7 @@ export function SearchModal() {
               type="button"
               onClick={() =>
                 go(
-                  `/temps?w=${isoWeekId(new Date(`${result.date}T12:00:00`))}&d=${result.date}`,
+                  `/time?w=${isoWeekId(new Date(`${result.date}T12:00:00`))}&d=${result.date}`,
                 )
               }
               className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-muted"

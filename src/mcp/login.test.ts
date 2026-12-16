@@ -62,7 +62,7 @@ describe("runLogin", () => {
   it("announces the link url", async () => {
     const { ready, done } = start(async () => "ok");
     const { url, port, state } = await ready;
-    expect(url).toBe(`https://x.test/lier?port=${port}&state=${state}`);
+    expect(url).toBe(`https://x.test/link?port=${port}&state=${state}`);
     expect(state).toMatch(/^[0-9a-f]{64}$/);
     await post(port, params({ state }));
     await done;

@@ -19,6 +19,7 @@ import {
   Timer,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   formatKey,
@@ -126,8 +127,12 @@ function KeyReveal({
   );
 }
 
-export function EnvGate() {
+// Without enterTo the gate stands in for the page that was asked for, which
+// renders in its place once an environment opens.
+export function EnvGate({ enterTo }: { enterTo?: string }) {
+  const router = useRouter();
   const {
+    active,
     envs,
     enterKey,
     createEnvPasskey,
@@ -150,6 +155,16 @@ export function EnvGate() {
     void passkeySupported().then(setHasPasskey);
   }, []);
 
+  function enter(result: { error?: string } = {}) {
+    if (result.error) setError(result.error);
+    else if (enterTo) router.push(enterTo);
+  }
+
+  async function openEnv(id: string) {
+    if (id !== active?.id) await switchEnv(id);
+    enter();
+  }
+
   // Primary path: a real browser passkey ("clé d'accès") whose PRF output
   // is the encryption secret. Fallback: manual base32 key.
   async function handleCreatePasskey() {
@@ -171,7 +186,7 @@ export function EnvGate() {
       label.trim() || "Perso",
     );
     setBusy(false);
-    if (result.error) setError(result.error);
+    enter(result);
   }
 
   function handleCreateManual() {
@@ -184,7 +199,7 @@ export function EnvGate() {
     setError(null);
     const result = await unlockPasskey();
     setBusy(false);
-    if (result.error) setError(result.error);
+    enter(result);
   }
 
   async function handleEnter(key = keyInput) {
@@ -192,7 +207,7 @@ export function EnvGate() {
     setBusy(true);
     const result = await enterKey(key);
     setBusy(false);
-    if (result.error) setError(result.error);
+    enter(result);
   }
 
 
@@ -204,10 +219,10 @@ export function EnvGate() {
           Yak
         </span>
         <nav className="flex items-center gap-4 text-xs text-muted-foreground">
-          <Link href="/confidentialite" className="hover:text-foreground">
+          <Link href="/privacy" className="hover:text-foreground">
             Confidentialité
           </Link>
-          <Link href="/cgu" className="hover:text-foreground">
+          <Link href="/terms" className="hover:text-foreground">
             CGU
           </Link>
           <a
@@ -241,7 +256,7 @@ export function EnvGate() {
               keyString={newKey}
               envName={label.trim() || "Perso"}
               onDone={() => {
-                void enterKey(newKey, label.trim() || "Perso");
+                void enterKey(newKey, label.trim() || "Perso").then(enter);
               }}
             />
           ) : pendingCredential ? (
@@ -376,10 +391,17 @@ export function EnvGate() {
                     <button
                       key={env.id}
                       type="button"
-                      onClick={() => void switchEnv(env.id)}
-                      className="flex h-11 items-center justify-between rounded-xl border border-border px-4 text-sm font-medium hover:bg-muted"
+                      onClick={() => void openEnv(env.id)}
+                      className="flex h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium hover:bg-muted"
                     >
-                      {env.label}
+                      <span className="flex-1 truncate text-left">
+                        {env.label}
+                      </span>
+                      {env.id === active?.id && (
+                        <span className="text-xs font-normal text-muted-foreground">
+                          ouvert
+                        </span>
+                      )}
                       <ArrowRight className="size-4 text-primary" />
                     </button>
                   ))}

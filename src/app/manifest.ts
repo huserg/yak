@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Yak",
     short_name: "Yak",
-    start_url: "/",
+    start_url: "/week",
     display: "standalone",
     background_color: "#fbf7f1",
     theme_color: "#4a2c1d",

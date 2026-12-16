@@ -14,11 +14,11 @@ export function KeyboardNav() {
   const withWeekly = !doc || featureEnabled(doc, "weekly");
   const withSuivi = !doc || featureEnabled(doc, "suivi");
   const routes = [
-    "/",
-    ...(withTime ? ["/temps", "/float"] : []),
+    "/week",
+    ...(withTime ? ["/time", "/reports"] : []),
     ...(withWeekly ? ["/weekly"] : []),
-    ...(withSuivi ? ["/suivi"] : []),
-    "/reglages",
+    ...(withSuivi ? ["/follow-up"] : []),
+    "/settings",
   ];
   const routesKey = routes.join(",");
 

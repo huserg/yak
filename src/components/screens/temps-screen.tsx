@@ -151,11 +151,11 @@ export function TempsScreen() {
     >
       <div className="flex flex-col gap-4 md:grid md:grid-cols-[400px_1fr] md:items-start md:gap-x-8">
         <div className="flex min-w-0 flex-col gap-4 md:sticky md:top-16 md:col-start-1 md:self-start">
-          <WeekNav weekId={weekId} basePath="/temps" />
+          <WeekNav weekId={weekId} basePath="/time" />
           <DayChips
             dates={dates}
             selected={selected}
-            basePath="/temps"
+            basePath="/time"
             weekId={weekId}
             today={today}
             droppable

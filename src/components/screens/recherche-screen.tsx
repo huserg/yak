@@ -62,7 +62,7 @@ export function RechercheScreen() {
     setQuery(value);
     setLimits(INITIAL_LIMITS);
     const q = value.trim();
-    router.replace(q ? `/recherche?q=${encodeURIComponent(q)}` : "/recherche");
+    router.replace(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
   }
   function more(key: keyof Limits) {
     setLimits((l) => ({ ...l, [key]: l[key] + PAGE }));

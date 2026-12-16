@@ -17,13 +17,42 @@ const csp = [
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  // Loopback only: the /lier page posts the environment secret to the local MCP login listener.
+  // Loopback only: the /link page posts the environment secret to the local MCP login listener.
   "form-action 'self' http://127.0.0.1:*",
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Former French paths: bookmarks, installed apps and older CLIs still use them.
+const renamedPaths: Record<string, string> = {
+  "/temps": "/time",
+  "/float": "/reports",
+  "/suivi": "/follow-up",
+  "/reglages": "/settings",
+  "/projet": "/project",
+  "/recherche": "/search",
+  "/lier": "/link",
+  "/cgu": "/terms",
+  "/confidentialite": "/privacy",
+};
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  async redirects() {
+    return [
+      ...Object.entries(renamedPaths).map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
+      // The week used to be the home page, with ?w= picking the week.
+      {
+        source: "/",
+        has: [{ type: "query" as const, key: "w" }],
+        destination: "/week",
+        permanent: true,
+      },
+    ];
+  },
   // The CalVer release stamp is shown in the UI and used to bust the service
   // worker cache, so a deploy can never keep serving the previous shell.
   env: { NEXT_PUBLIC_APP_VERSION: version },

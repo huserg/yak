@@ -10,6 +10,7 @@ import {
   Timer,
 } from "lucide-react";
 import Link from "next/link";
+import { YakLogo } from "@/components/brand/yak-logo";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import {
@@ -107,26 +108,26 @@ export function NavBar({ pullable = false }: { pullable?: boolean }) {
   const withSuivi = !doc || featureEnabled(doc, "suivi");
 
   const links = [
-    { href: "/", label: "Semaine", icon: CalendarDays },
+    { href: "/week", label: "Semaine", icon: CalendarDays },
     ...(withTime
       ? [
-          { href: "/temps", label: "Temps", icon: Timer },
+          { href: "/time", label: "Temps", icon: Timer },
           internal
-            ? { href: "/float", label: "Rapports", icon: BarChart3 }
-            : { href: "/float", label: "À reporter", icon: Send },
+            ? { href: "/reports", label: "Rapports", icon: BarChart3 }
+            : { href: "/reports", label: "À reporter", icon: Send },
         ]
       : []),
     ...(withWeekly
       ? [{ href: "/weekly", label: "Weekly", icon: ClipboardList }]
       : []),
-    ...(withSuivi ? [{ href: "/suivi", label: "Suivi", icon: NotebookPen }] : []),
-    { href: "/reglages", label: "Réglages", icon: Settings },
+    ...(withSuivi ? [{ href: "/follow-up", label: "Suivi", icon: NotebookPen }] : []),
+    { href: "/settings", label: "Réglages", icon: Settings },
   ];
 
   return (
     <nav
       className={cn(
-        "fixed inset-x-0 bottom-0 z-10 border-t bg-background pb-[env(safe-area-inset-bottom)] md:static md:h-11 md:border-t-0 md:border-b",
+        "fixed inset-x-0 bottom-0 z-10 border-t bg-background pb-[env(safe-area-inset-bottom)] md:relative md:h-11 md:border-t-0 md:border-b",
         pullable && "touch-none select-none",
       )}
       onPointerDown={onPointerDown}
@@ -144,6 +145,13 @@ export function NavBar({ pullable = false }: { pullable?: boolean }) {
           className="mx-auto mt-1.5 -mb-1 h-1 w-9 rounded-full bg-border"
         />
       )}
+      <Link
+        href="/"
+        aria-label="Accueil Yak : environnements"
+        className="absolute top-1/2 left-6 hidden -translate-y-1/2 rounded-md md:flex"
+      >
+        <YakLogo className="size-7" />
+      </Link>
       <ul className="mx-auto flex max-w-3xl justify-around md:h-full md:max-w-6xl md:items-center md:justify-center md:gap-2 md:px-6">
         {links.map(({ href, label, icon: Icon }) => (
           <li key={href}>
@@ -162,11 +170,11 @@ export function NavBar({ pullable = false }: { pullable?: boolean }) {
                   "relative flex",
                   // Keep the badge clear of the label on the horizontal
                   // desktop layout (the mobile layout stacks icon and label).
-                  href === "/float" && unreportedCount > 0 && "md:mr-1.5",
+                  href === "/reports" && unreportedCount > 0 && "md:mr-1.5",
                 )}
               >
                 <Icon className="size-5 md:size-4" />
-                {href === "/float" && unreportedCount > 0 && (
+                {href === "/reports" && unreportedCount > 0 && (
                   <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                     {unreportedCount}
                   </span>

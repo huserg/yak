@@ -4,6 +4,7 @@ import { AppVersion } from "@/components/app-version";
 import { EnvGate } from "@/components/env-gate";
 import { EnvSwitcher } from "@/components/env-switcher";
 import { KeyboardNav } from "@/components/keyboard-nav";
+import { LoadingScreen } from "@/components/loading-screen";
 import { NavBar } from "@/components/nav-bar";
 import { SearchModal } from "@/components/search-modal";
 import { useEnv } from "@/lib/env/store";
@@ -11,13 +12,7 @@ import { useEnv } from "@/lib/env/store";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { ready, active, doc } = useEnv();
 
-  if (!ready) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-      </div>
-    );
-  }
+  if (!ready) return <LoadingScreen />;
   if (!active || !doc) return <EnvGate />;
 
   return (

@@ -61,7 +61,6 @@ type EnvContextValue = {
   unlockPasskey: () => Promise<{ error?: string }>;
   enterKey: (keyString: string, label?: string) => Promise<{ error?: string }>;
   switchEnv: (id: string) => Promise<void>;
-  closeEnv: () => Promise<void>;
   logoffEnv: (id: string) => Promise<void>;
   renameEnvLabel: (id: string, label: string) => Promise<void>;
   mutate: (fn: (doc: EnvDoc) => EnvDoc) => void;
@@ -429,17 +428,6 @@ export function EnvProvider({ children }: { children: React.ReactNode }) {
     [activate],
   );
 
-  const closeEnv = useCallback(async () => {
-    switchEpoch.current++;
-    if (pushTimer.current) clearTimeout(pushTimer.current);
-    if (activeRef.current) await pushNow();
-    await setActiveEnvId(null);
-    setActive(null);
-    activeRef.current = null;
-    setDoc(null);
-    docRef.current = null;
-  }, [pushNow]);
-
   const logoffEnv = useCallback(
     async (id: string) => {
       // Flush before forgetting the active environment, otherwise the
@@ -483,7 +471,6 @@ export function EnvProvider({ children }: { children: React.ReactNode }) {
         unlockPasskey,
         enterKey,
         switchEnv,
-        closeEnv,
         logoffEnv,
         renameEnvLabel,
         mutate,

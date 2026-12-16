@@ -106,7 +106,7 @@ export function runLogin(opts: LoginOptions): Promise<McpConfig> {
     server.listen(opts.port, "127.0.0.1", () => {
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : opts.port;
-      opts.onReady({ url: `${baseUrl}/lier?port=${port}&state=${state}`, port, state });
+      opts.onReady({ url: `${baseUrl}/link?port=${port}&state=${state}`, port, state });
     });
   });
 }

@@ -19,7 +19,7 @@ export function PageHeader({
   const router = useRouter();
   function back() {
     if (window.history.length > 1) router.back();
-    else router.push("/");
+    else router.push("/week");
   }
   return (
     <div className="flex items-start gap-2">

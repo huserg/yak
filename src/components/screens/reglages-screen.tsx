@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   DoorOpen,
   Bot,
@@ -98,7 +99,6 @@ export function ReglagesScreen({ isDark }: { isDark: boolean }) {
     syncState,
     mutate,
     switchEnv,
-    closeEnv,
     logoffEnv,
     renameEnvLabel,
   } = useEnv();
@@ -228,14 +228,13 @@ export function ReglagesScreen({ isDark }: { isDark: boolean }) {
               </button>
             </div>
           ))}
-          <button
-            type="button"
-            onClick={() => void closeEnv()}
+          <Link
+            href="/"
             className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium hover:bg-muted"
           >
             <DoorOpen className="size-4" />
-            Ajouter / changer d&apos;environnement
-          </button>
+            Ajouter ou changer d&apos;environnement
+          </Link>
           {copiedAgentKey && (
             <p className="text-xs text-primary">
               Clé pour un agent de « {copiedAgentKey} » copiée. Elle donne un accès

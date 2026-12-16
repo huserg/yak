@@ -138,7 +138,7 @@ export function TimerPill({
   const elapsed = Math.floor(timerElapsedMs(timer, now) / 1000);
   return (
     <Link
-      href="/temps"
+      href="/time"
       className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 font-mono text-xs font-semibold text-primary-foreground"
     >
       <span
