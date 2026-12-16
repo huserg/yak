@@ -1,5 +1,11 @@
 # Changelog
 
+## 2651j — 2026-12-16
+
+- Home page: new headline and pitch, a setup block for AI agents (CLI, MCP
+  server, llms.txt)
+- llms.txt links to the new legal page addresses
+
 ## 2651i — 2026-12-16
 
 - English URLs: `/week`, `/time`, `/reports`, `/weekly`, `/follow-up`,
