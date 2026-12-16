@@ -1,10 +1,11 @@
 "use client";
 
 // Landing + access screen: shown when no environment is active. Doubles
-// as the public "commercial" page: pitch, feature bullets, legal links.
+// as the public page: pitch, features, open source link, legal links.
 import { APP_VERSION } from "@/lib/version";
 import {
   ArrowRight,
+  Bot,
   ClipboardCheck,
   Copy,
   Eye,
@@ -27,6 +28,9 @@ import {
 } from "@/lib/env/crypto";
 import { useEnv } from "@/lib/env/store";
 import { Input } from "@/components/ui/input";
+import { GithubMark } from "@/components/brand/github-mark";
+import { YakLogo } from "@/components/brand/yak-logo";
+import { REPO_URL } from "@/lib/hosts";
 
 // A real credential form: password managers offer to save the key when it
 // is submitted (plus the Credential Management API where available).
@@ -194,9 +198,10 @@ export function EnvGate() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <header className="flex items-center justify-between px-5 py-3">
-        <span className="text-sm font-bold tracking-tight">
-          Yak <span className="text-primary">shaving... or not!</span>
+      <header className="flex items-center justify-between gap-4 px-5 py-3">
+        <span className="flex items-center gap-2 font-display text-base font-bold tracking-tight">
+          <YakLogo className="size-7" />
+          Yak
         </span>
         <nav className="flex items-center gap-4 text-xs text-muted-foreground">
           <Link href="/confidentialite" className="hover:text-foreground">
@@ -206,52 +211,31 @@ export function EnvGate() {
             CGU
           </Link>
           <a
-            href="https://huser.network"
+            href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="hover:text-foreground"
+            className="flex items-center gap-1.5 hover:text-foreground"
           >
-            Huser Networks
+            <GithubMark className="size-4" />
+            <span className="hidden sm:inline">GitHub</span>
           </a>
         </nav>
       </header>
 
-      <main className="mx-auto grid w-full max-w-4xl flex-1 items-center gap-10 px-5 py-8 md:grid-cols-2 md:py-4">
+      <main className="mx-auto grid w-full max-w-5xl flex-1 content-center gap-x-14 gap-y-8 px-5 py-8 md:grid-cols-[1fr_minmax(0,24rem)] md:py-12">
         <section className="flex flex-col gap-5">
-          <h1 className="text-3xl leading-tight font-bold md:text-4xl">
-            Tes semaines, tes temps,
-            <br />
-            <span className="text-primary">rien que pour toi.</span>
+          <YakLogo className="size-24 md:size-32" />
+          <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-6xl">
+            Ta semaine, sans yak&nbsp;shaving.
           </h1>
-          <p className="text-[15px] text-muted-foreground">
-            Planifie ta semaine, note ton temps en deux taps, prépare ton
-            weekly — le tout chiffré de bout en bout.
-          </p>
-          <ul className="flex flex-col gap-3 text-sm">
-            <li className="flex items-center gap-3">
-              <LockKeyhole className="size-4 shrink-0 text-primary" />
-              Zéro compte, zéro donnée personnelle : ta clé d&apos;accès est
-              ton identité et ton chiffrement.
-            </li>
-            <li className="flex items-center gap-3">
-              <ListTodo className="size-4 shrink-0 text-primary" />
-              Tâches par projet, report automatique, drag &amp; drop,
-              semaines off.
-            </li>
-            <li className="flex items-center gap-3">
-              <Timer className="size-4 shrink-0 text-primary" />
-              Timer, saisie en deux taps, dictée vocale, récap prêt pour ton
-              scrum.
-            </li>
-          </ul>
-          <p className="text-xs text-muted-foreground">
-            Le serveur ne stocke que des blobs chiffrés — même
-            l&apos;administrateur ne peut pas lire tes données. Clé perdue =
-            données perdues, par conception.
+          <p className="max-w-prose text-base text-muted-foreground md:text-lg">
+            Tes tâches par projet, ton temps passé, ton weekly prêt à copier.
+            Tout est chiffré sur ton appareil avant d&apos;atteindre le
+            serveur.
           </p>
         </section>
 
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-xl md:p-6">
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-[0_24px_60px_-30px] shadow-yak-brown/40 md:row-span-2 md:self-center md:p-6">
           {newKey ? (
             <KeyReveal
               keyString={newKey}
@@ -350,7 +334,7 @@ export function EnvGate() {
                 </button>
               )}
               <p className="text-xs text-muted-foreground">
-                Ou saisis une clé manuelle — le nom de l&apos;environnement
+                Ou saisis une clé manuelle. Le nom de l&apos;environnement
                 arrive avec tes données.
               </p>
               <Input
@@ -421,19 +405,67 @@ export function EnvGate() {
             </div>
           )}
         </section>
+        <ul className="flex flex-col gap-3 text-sm md:col-start-1">
+          <li className="flex gap-3">
+            <LockKeyhole className="mt-0.5 size-4 shrink-0 text-primary" />
+            Sans compte ni donnée personnelle : ta clé d&apos;accès sert
+            d&apos;identité et de chiffrement.
+          </li>
+          <li className="flex gap-3">
+            <ListTodo className="mt-0.5 size-4 shrink-0 text-primary" />
+            Tâches par projet, report automatique, glisser-déposer, semaines
+            off.
+          </li>
+          <li className="flex gap-3">
+            <Timer className="mt-0.5 size-4 shrink-0 text-primary" />
+            Timer, saisie en deux taps, dictée vocale, récap prêt pour ton
+            scrum.
+          </li>
+          <li className="flex gap-3">
+            <Bot className="mt-0.5 size-4 shrink-0 text-primary" />
+            CLI et serveur MCP : tes agents lisent et mettent à jour tes
+            tâches.
+          </li>
+        </ul>
       </main>
 
-      <footer className="px-5 py-3 text-center text-[11px] text-muted-foreground">
-        Yak · un outil{" "}
-        <a
-          href="https://huser.network"
-          target="_blank"
-          rel="noreferrer"
-          className="underline-offset-2 hover:underline"
-        >
-          Huser Networks
-        </a>{" "}
-        · hébergé en Suisse ·{" "}
+      <section className="bg-yak-brown text-yak-beige">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-2">
+            <h2 className="font-display text-2xl font-bold tracking-tight">
+              Open source, licence MIT.
+            </h2>
+            <p className="max-w-prose text-sm text-yak-beige/75">
+              Le serveur ne reçoit que des données chiffrées : personne ne
+              peut les lire, pas même l&apos;administrateur. Lis le code,
+              signale un bug ou héberge ta propre instance.
+            </p>
+          </div>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-yak-orange px-5 text-[15px] font-semibold text-yak-brown hover:bg-yak-beige focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yak-beige"
+          >
+            <GithubMark className="size-4" />
+            Voir le code sur GitHub
+          </a>
+        </div>
+      </section>
+
+      <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-5 py-4 text-[11px] text-muted-foreground">
+        <span>
+          Yak, un outil{" "}
+          <a
+            href="https://huser.network"
+            target="_blank"
+            rel="noreferrer"
+            className="underline-offset-2 hover:underline"
+          >
+            Huser Networks
+          </a>
+          , hébergé en Suisse
+        </span>
         <span className="font-mono">v{APP_VERSION}</span>
       </footer>
     </div>

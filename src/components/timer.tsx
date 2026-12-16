@@ -54,7 +54,7 @@ export function TimerCard({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-2xl bg-neutral-950 p-4 text-white dark:border dark:border-white/15">
+    <div className="flex flex-col gap-2.5 rounded-2xl bg-yak-brown p-4 text-yak-beige dark:border dark:border-yak-beige/15">
       <div className="flex items-center justify-between">
         <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold tracking-widest text-primary-foreground">
           {paused ? "EN PAUSE" : "EN COURS"}
@@ -69,14 +69,14 @@ export function TimerCard({
               if (e.key === "Enter") submitStart(e.currentTarget.value);
               if (e.key === "Escape") setEditingStart(false);
             }}
-            className="rounded-lg border border-white/25 bg-transparent px-2 py-0.5 text-xs text-white outline-none"
+            className="rounded-lg border border-yak-beige/25 bg-transparent px-2 py-0.5 text-xs text-yak-beige outline-none"
           />
         ) : (
           <button
             type="button"
             onClick={() => setEditingStart(true)}
             title="Modifier l'heure de départ"
-            className="text-xs text-white/60 hover:text-white"
+            className="text-xs text-yak-beige/60 hover:text-yak-beige"
           >
             démarré à {startFmt}
           </button>
@@ -85,15 +85,15 @@ export function TimerCard({
       <div className="font-mono text-[44px] leading-none font-semibold">
         {fmtClock(elapsed)}
       </div>
-      <div className="text-[13px] text-white/70">
-        <span className="font-semibold text-white">{projectName}</span>
+      <div className="text-[13px] text-yak-beige/70">
+        <span className="font-semibold text-yak-beige">{projectName}</span>
         {timer.label && <span> · {timer.label}</span>}
       </div>
       <div className="mt-0.5 flex gap-2">
         <button
           type="button"
           onClick={() => mutate((doc) => mutations.stopTimer(doc, todayISO()))}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white text-[15px] font-semibold text-neutral-950"
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-yak-beige text-[15px] font-semibold text-yak-brown"
         >
           <Square className="size-3.5 fill-current" />
           Arrêter · {formatMinutes(roundTimerMinutes(elapsed))}
@@ -106,7 +106,7 @@ export function TimerCard({
             )
           }
           aria-label={paused ? "Reprendre" : "Mettre en pause"}
-          className="flex size-11 items-center justify-center rounded-xl border border-white/25 text-white"
+          className="flex size-11 items-center justify-center rounded-xl border border-yak-beige/25 text-yak-beige"
         >
           {paused ? (
             <Play className="size-4 fill-current" />
@@ -118,7 +118,7 @@ export function TimerCard({
           type="button"
           onClick={() => mutate((doc) => mutations.cancelTimer(doc))}
           aria-label="Annuler le timer"
-          className="flex size-11 items-center justify-center rounded-xl border border-white/25 text-white/70"
+          className="flex size-11 items-center justify-center rounded-xl border border-yak-beige/25 text-yak-beige/70"
         >
           <X className="size-4" />
         </button>
