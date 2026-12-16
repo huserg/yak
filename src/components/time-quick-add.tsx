@@ -29,7 +29,7 @@ export function TimeQuickAdd({ date }: { date: string }) {
           rows={1}
           placeholder="1h todo libellé"
           disabled={pending}
-          className="w-full flex-1 resize-none bg-transparent font-mono text-[13px] outline-none placeholder:text-muted-foreground/70"
+          className="w-full flex-1 resize-none bg-transparent font-mono text-[13px] placeholder:text-muted-foreground"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();

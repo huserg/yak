@@ -167,7 +167,7 @@ export function ReglagesScreen({ isDark }: { isDark: boolean }) {
                     if (e.key === "Enter") submitEnvName();
                     if (e.key === "Escape") setEditingName(false);
                   }}
-                  className="h-9 flex-1 rounded-lg border border-primary bg-transparent px-2 text-sm outline-none"
+                  className="h-9 flex-1 rounded-lg border border-primary bg-transparent px-2 text-sm"
                 />
               ) : (
                 <button

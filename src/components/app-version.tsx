@@ -6,7 +6,7 @@ import { APP_VERSION } from "@/lib/version";
 // padding is kept small on desktop (see AppShell) to leave that strip free.
 export function AppVersion() {
   return (
-    <p className="mt-auto pt-1.5 text-center font-mono text-[11px] text-muted-foreground/60">
+    <p className="mt-auto pt-1.5 text-center font-mono text-[11px] text-muted-foreground">
       v{APP_VERSION}
     </p>
   );

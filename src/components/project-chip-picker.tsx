@@ -76,7 +76,7 @@ export function ProjectChipPicker({
               }
             }}
             placeholder="nouveau projet"
-            className="h-8 w-36 rounded-full border border-primary bg-transparent px-3 text-xs outline-none"
+            className="h-8 w-36 rounded-full border border-primary bg-transparent px-3 text-xs"
           />
         ) : (
           <Chip

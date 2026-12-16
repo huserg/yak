@@ -69,7 +69,7 @@ export function TimerCard({
               if (e.key === "Enter") submitStart(e.currentTarget.value);
               if (e.key === "Escape") setEditingStart(false);
             }}
-            className="rounded-lg border border-yak-beige/25 bg-transparent px-2 py-0.5 text-xs text-yak-beige outline-none"
+            className="rounded-lg border border-yak-beige/25 bg-transparent px-2 py-0.5 text-xs text-yak-beige outline-yak-beige"
           />
         ) : (
           <button

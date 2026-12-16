@@ -445,7 +445,7 @@ export function EnvGate() {
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-yak-orange px-5 text-[15px] font-semibold text-yak-brown hover:bg-yak-beige focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yak-beige"
+            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-yak-orange px-5 text-[15px] font-semibold text-yak-ink hover:bg-yak-beige focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yak-beige"
           >
             <GithubMark className="size-4" />
             Voir le code sur GitHub
