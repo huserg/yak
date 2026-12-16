@@ -1,5 +1,10 @@
 # Changelog
 
+## 2651g — 2026-12-16
+
+- Icon redrawn: a half-shaved yak and its straight razor, in three flat
+  colors. The browser tab icon follows the dark theme
+
 ## 2651f — 2026-12-16
 
 - New yak icon for the browser tab, the home screen and the installed app
