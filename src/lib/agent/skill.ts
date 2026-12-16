@@ -112,7 +112,7 @@ server only stores ciphertext, so there is no plain HTTP API.
 
 ## About
 
-- [Confidentialité](${origin}/confidentialite): what the server stores
-- [CGU](${origin}/cgu)
+- [Confidentialité](${origin}/privacy): what the server stores
+- [CGU](${origin}/terms)
 `;
 }

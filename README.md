@@ -35,7 +35,7 @@ docker compose up -d --build
 La base SQLite est persistée dans `./data/` (volume monté sur `/data`) : sauvegarder ce dossier
 suffit. Le serveur ne stocke que des blobs chiffrés.
 
-Avant d'exposer ta propre instance, adapte les pages `src/app/cgu` et `src/app/confidentialite`
+Avant d'exposer ta propre instance, adapte les pages `src/app/terms` et `src/app/privacy`
 (elles décrivent l'instance officielle) et les origines de `src/lib/hosts.ts`.
 
 Place l'instance derrière un reverse proxy qui ajoute l'adresse du client à `X-Forwarded-For`
