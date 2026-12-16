@@ -1,5 +1,13 @@
 # Changelog
 
+## 2651i — 2026-12-16
+
+- English URLs: `/week`, `/time`, `/reports`, `/weekly`, `/follow-up`,
+  `/settings`, `/project`, `/search`, `/link`, `/terms`, `/privacy`. The
+  former French paths redirect to them
+- The home page stays reachable once an environment is open (logo, settings,
+  environment switcher) to add an environment or open another one
+
 ## 2651h — 2026-12-16
 
 - App colors taken from the logo: dark brown, beige and orange, in light and
