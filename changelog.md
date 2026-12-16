@@ -1,5 +1,11 @@
 # Changelog
 
+## 2651f — 2026-12-16
+
+- New yak icon for the browser tab, the home screen and the installed app
+- The former todo.huser.network address is retired: move-out pages,
+  redirect and passkeys made there are gone
+
 ## 2651e — 2026-12-16
 
 - Security: Next.js 16.5.2 and dependency updates for published advisories
