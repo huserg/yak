@@ -5,7 +5,6 @@
 import { APP_VERSION } from "@/lib/version";
 import {
   ArrowRight,
-  Bot,
   ClipboardCheck,
   Copy,
   Eye,
@@ -29,6 +28,7 @@ import {
 } from "@/lib/env/crypto";
 import { useEnv } from "@/lib/env/store";
 import { Input } from "@/components/ui/input";
+import { AgentSetup } from "@/components/agent-setup";
 import { GithubMark } from "@/components/brand/github-mark";
 import { YakLogo } from "@/components/brand/yak-logo";
 import { REPO_URL } from "@/lib/hosts";
@@ -241,7 +241,7 @@ export function EnvGate({ enterTo }: { enterTo?: string }) {
         <section className="flex flex-col gap-5">
           <YakLogo className="size-24 md:size-32" />
           <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-6xl">
-            Rase tes yaks, garde la&nbsp;trace.
+            Du yak shaving, oui. Mais je sais où j&apos;en&nbsp;suis.
           </h1>
           <p className="max-w-prose text-base text-muted-foreground md:text-lg">
             Note tes tâches projet par projet et le temps qu&apos;elles
@@ -444,13 +444,10 @@ export function EnvGate({ enterTo }: { enterTo?: string }) {
             Timer, saisie en deux taps, dictée vocale, récap prêt pour ton
             scrum.
           </li>
-          <li className="flex gap-3">
-            <Bot className="mt-0.5 size-4 shrink-0 text-primary" />
-            CLI et serveur MCP : tes agents lisent et mettent à jour tes
-            tâches.
-          </li>
         </ul>
       </main>
+
+      <AgentSetup />
 
       <section className="bg-yak-brown text-yak-beige">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between">
