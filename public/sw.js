@@ -42,7 +42,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // A redirect (legacy host moving users to yak) is not an app shell.
+          // A redirect is not an app shell.
           if (response.ok && response.type === "basic") {
             const copy = response.clone();
             caches.open(CACHE).then((cache) => cache.put("/", copy));

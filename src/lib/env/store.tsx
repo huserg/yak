@@ -58,7 +58,7 @@ type EnvContextValue = {
     credentialId: string,
     label: string,
   ) => Promise<{ error?: string }>;
-  unlockPasskey: (rpId?: string) => Promise<{ error?: string }>;
+  unlockPasskey: () => Promise<{ error?: string }>;
   enterKey: (keyString: string, label?: string) => Promise<{ error?: string }>;
   switchEnv: (id: string) => Promise<void>;
   closeEnv: () => Promise<void>;
@@ -403,8 +403,8 @@ export function EnvProvider({ children }: { children: React.ReactNode }) {
     [finishEnter],
   );
 
-  const unlockPasskey = useCallback(async (rpId?: string) => {
-    const result = await getPasskeySecret(undefined, rpId);
+  const unlockPasskey = useCallback(async () => {
+    const result = await getPasskeySecret();
     if ("error" in result) return { error: result.error };
     const existing = (await listEnvs()).find(
       (e) => e.credentialId === result.credentialId,

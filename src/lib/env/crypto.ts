@@ -170,13 +170,11 @@ export async function createPasskey(
 // output of create() — hmac-secret can yield a different value there.
 export async function getPasskeySecret(
   credentialId?: string,
-  rpId?: string,
 ): Promise<PasskeySecret | { error: string }> {
   try {
     const credential = (await navigator.credentials.get({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rpId,
         userVerification: "required",
         allowCredentials: credentialId
           ? [{ type: "public-key", id: fromBase64(credentialId) as BufferSource }]

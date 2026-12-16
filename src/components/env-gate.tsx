@@ -26,7 +26,6 @@ import {
   storeKeyCredential,
 } from "@/lib/env/crypto";
 import { useEnv } from "@/lib/env/store";
-import { CANONICAL_ORIGIN, LEGACY_ORIGIN, LEGACY_RP_ID } from "@/lib/hosts";
 import { Input } from "@/components/ui/input";
 
 // A real credential form: password managers offer to save the key when it
@@ -142,14 +141,9 @@ export function EnvGate() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [hasPasskey, setHasPasskey] = useState(false);
-  // Passkeys made before the move are bound to the old domain's RP ID.
-  const [onCanonicalOrigin, setOnCanonicalOrigin] = useState(false);
 
   useEffect(() => {
-    void passkeySupported().then((supported) => {
-      setHasPasskey(supported);
-      setOnCanonicalOrigin(location.origin === CANONICAL_ORIGIN);
-    });
+    void passkeySupported().then(setHasPasskey);
   }, []);
 
   // Primary path: a real browser passkey ("clé d'accès") whose PRF output
@@ -180,11 +174,11 @@ export function EnvGate() {
     setNewKey(formatKey(generateKey()));
   }
 
-  async function handleUnlockPasskey(rpId?: string) {
+  async function handleUnlockPasskey() {
     if (busy) return;
     setBusy(true);
     setError(null);
-    const result = await unlockPasskey(rpId);
+    const result = await unlockPasskey();
     setBusy(false);
     if (result.error) setError(result.error);
   }
@@ -348,21 +342,11 @@ export function EnvGate() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => handleUnlockPasskey()}
+                  onClick={handleUnlockPasskey}
                   className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
                 >
                   <Fingerprint className="size-4" />
                   Utiliser ma clé d&apos;accès
-                </button>
-              )}
-              {hasPasskey && onCanonicalOrigin && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => handleUnlockPasskey(LEGACY_RP_ID)}
-                  className="text-xs text-muted-foreground underline-offset-2 hover:underline"
-                >
-                  Passkey créée sur {LEGACY_RP_ID}
                 </button>
               )}
               <p className="text-xs text-muted-foreground">
@@ -434,14 +418,6 @@ export function EnvGate() {
                 <KeyRound className="size-4" />
                 J&apos;ai déjà une clé
               </button>
-              {onCanonicalOrigin && (
-                <a
-                  href={`${LEGACY_ORIGIN}/demenager`}
-                  className="text-center text-xs text-muted-foreground underline-offset-2 hover:underline"
-                >
-                  Environnements restés sur {new URL(LEGACY_ORIGIN).host} ? Les déménager
-                </a>
-              )}
             </div>
           )}
         </section>
