@@ -1,5 +1,13 @@
 # Changelog
 
+## 2651h — 2026-12-16
+
+- App colors taken from the logo: dark brown, beige and orange, in light and
+  dark themes
+- New home page with the logo, the features and a link to the source code
+- Accessibility: WCAG 2.2 AA contrast for accents, field borders and the
+  keyboard focus outline
+
 ## 2651g — 2026-12-16
 
 - Icon redrawn: a half-shaved yak and its straight razor, in three flat
