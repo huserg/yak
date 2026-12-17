@@ -1,15 +1,15 @@
-name: Évolution
-description: Proposer une amélioration ou une nouvelle fonctionnalité
+name: Feature
+description: Suggest an improvement or a new feature
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Besoin
-      description: Ce que tu cherches à faire et ce qui t'en empêche aujourd'hui
+      label: Need
+      description: What you are trying to do and what stops you today
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposition
+      label: Proposal

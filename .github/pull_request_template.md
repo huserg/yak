@@ -1,9 +1,9 @@
-## Changement
+## Change
 
-<!-- Ce que la pull request change pour l'utilisateur, et l'issue liée (Closes #…). -->
+<!-- What the pull request changes for the user, and the linked issue (Closes #…). -->
 
-## Vérifications
+## Checks
 
-- [ ] `bunx vitest run` et `bunx eslint .` passent
-- [ ] Aucune donnée en clair n'est envoyée au serveur
-- [ ] Aucune donnée personnelle, nom de client ou d'hôte dans le code, les tests ou la doc
+- [ ] `bunx vitest run` and `bunx eslint .` pass
+- [ ] No plaintext data is sent to the server
+- [ ] No personal data, client or host name in code, tests or docs

@@ -1,35 +1,35 @@
 name: Bug
-description: Quelque chose ne fonctionne pas comme prévu
+description: Something does not work as expected
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Une faille de sécurité ne se signale pas ici : voir SECURITY.md.
-        N'inclus jamais une clé d'environnement ni le contenu de tes tâches.
+        Do not report a security issue here: see SECURITY.md.
+        Never include an environment key or the content of your tasks.
   - type: textarea
     id: steps
     attributes:
-      label: Étapes pour reproduire
+      label: Steps to reproduce
       placeholder: |
-        1. Ouvrir …
-        2. Cliquer sur …
+        1. Open …
+        2. Click …
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Comportement attendu et comportement observé
+      label: Expected and observed behavior
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      description: Affichée dans Réglages
+      description: Shown in Settings
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: Navigateur, système, ou client (app, CLI, MCP)
+      label: Browser, OS, or client (app, CLI, MCP)

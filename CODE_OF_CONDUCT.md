@@ -1,11 +1,10 @@
-# Code de conduite
+# Code of conduct
 
-Ce projet applique le [Contributor Covenant 2.1](https://www.contributor-covenant.org/fr/version/2/1/code_of_conduct/).
+This project follows the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
-En bref : sois respectueux, accueillant et constructif. Le harcèlement, les insultes et les
-attaques personnelles ne sont pas tolérés, dans les issues, les pull requests et partout où le
-projet est représenté.
+In short: be respectful, welcoming and constructive. Harassment, insults and personal attacks are
+not tolerated, in issues, pull requests and anywhere the project is represented.
 
-Un comportement inacceptable se signale au mainteneur du dépôt par le signalement privé de GitHub
-(onglet **Security**, **Report a vulnerability**) en précisant qu'il s'agit du code de conduite.
-Chaque signalement est traité de façon confidentielle.
+Report unacceptable behavior to the repository maintainer through GitHub private reporting
+(**Security** tab, **Report a vulnerability**), stating that it concerns the code of conduct.
+Every report is handled confidentially.

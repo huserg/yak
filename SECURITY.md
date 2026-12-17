@@ -1,21 +1,20 @@
-# Politique de sécurité
+# Security policy
 
-## Signaler une faille
+## Reporting a vulnerability
 
-Ne signale pas une faille dans une issue publique. Utilise le signalement privé de GitHub :
-onglet **Security** du dépôt, puis **Report a vulnerability**.
+Do not report a vulnerability in a public issue. Use GitHub private reporting: the repository's
+**Security** tab, then **Report a vulnerability**.
 
-Indique la version concernée (affichée dans Réglages), les étapes pour reproduire et l'impact
-que tu as constaté. Tu reçois une réponse sous quelques jours. La correction est publiée dans une
-release, et le signalement est crédité si tu le souhaites.
+Include the affected version (shown in Settings), the steps to reproduce and the impact you
+observed. You get an answer within a few days. The fix ships in a release, and the report is
+credited if you wish.
 
-## Versions maintenues
+## Supported versions
 
-Seule la dernière release reçoit des correctifs.
+Only the latest release receives fixes.
 
-## Modèle de sécurité
+## Security model
 
-Les données sont chiffrées dans le navigateur (AES-GCM, clé dérivée d'une passkey WebAuthn PRF
-ou d'une clé manuelle). Le serveur ne stocke que des blobs chiffrés et le hash de la clé
-d'authentification de chaque environnement. Une faille qui permettrait au serveur, ou à un tiers,
-de lire ces données en clair est critique.
+Data is encrypted in the browser (AES-GCM, key derived from a WebAuthn PRF passkey or a manual
+key). The server only stores encrypted blobs and the hash of each environment's authentication
+key. A flaw that would let the server, or a third party, read this data in plaintext is critical.

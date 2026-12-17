@@ -1,16 +1,16 @@
-# Contribuer à Yak
+# Contributing to Yak
 
-Merci de ton intérêt. Les issues et les pull requests sont les bienvenues.
+Thanks for your interest. Issues and pull requests are welcome.
 
-## Avant de commencer
+## Before you start
 
-- Un bug : ouvre une issue avec les étapes pour le reproduire.
-- Une évolution : ouvre d'abord une issue pour en discuter, avant d'écrire le code.
-- Une faille de sécurité : jamais en issue publique, voir [SECURITY.md](SECURITY.md).
+- A bug: open an issue with the steps to reproduce it.
+- A feature: open an issue to discuss it first, before writing code.
+- A security issue: never in a public issue, see [SECURITY.md](SECURITY.md).
 
-## Environnement de développement
+## Development environment
 
-Prérequis : [bun](https://bun.sh) et Node.js 24+.
+Requirements: [bun](https://bun.sh) and Node.js 24+.
 
 ```bash
 bun install
@@ -19,31 +19,31 @@ bunx vitest run    # tests
 bunx eslint .      # lint
 ```
 
-Next.js et tout ce qui touche la base SQLite tournent sous Node : better-sqlite3 ne fonctionne pas
-sous le runtime Bun. Bun sert uniquement de gestionnaire de paquets.
+Next.js and anything that touches the SQLite database run under Node: better-sqlite3 does not
+work under the Bun runtime. Bun is only the package manager.
 
-Après un `bun add` ou un `bun remove`, mets aussi à jour `package-lock.json` avec
+After a `bun add` or a `bun remove`, also update `package-lock.json` with
 `npm install --package-lock-only`.
 
-Les migrations Drizzle se génèrent avec `bunx drizzle-kit generate` et s'appliquent au démarrage.
+Drizzle migrations are generated with `bunx drizzle-kit generate` and applied at startup.
 
 ## Conventions
 
-- UI et documentation en français, code, commentaires et messages de commit en anglais.
-- Toutes les données restent chiffrées côté client : le serveur ne reçoit et ne stocke que des
-  blobs chiffrés. Une contribution ne doit jamais envoyer de donnée en clair au serveur.
-- Les constantes de dérivation de `src/lib/env/crypto.ts` ne changent jamais : elles rendraient
-  illisibles tous les environnements existants.
-- Tailwind et shadcn/ui (basé sur Base UI) pour le style, pas de style inline.
-- Exemples neutres dans le code, les tests et la documentation (acme, globex, initech).
-- Un test accompagne chaque correction de bug et chaque nouvelle logique.
+- The interface is in French. Documentation, code, comments and commit messages are in English.
+- All data stays encrypted on the client: the server only receives and stores encrypted blobs.
+  A contribution must never send plaintext data to the server.
+- The derivation constants in `src/lib/env/crypto.ts` never change: changing them would make
+  every existing environment unreadable.
+- Tailwind and shadcn/ui (on Base UI) for styling, no inline styles.
+- Neutral examples in code, tests and documentation (acme, globex, initech).
+- Every bug fix and every new piece of logic comes with a test.
 
 ## Pull requests
 
-- Branche depuis `develop` et vise `develop`. `master` suit les releases.
-- Une pull request traite un seul sujet.
-- Messages de commit courts, au présent, qui décrivent le changement (style changelog).
-- Les tests et le lint passent (la CI les lance).
-- N'ajoute pas d'entrée au changelog : elle est écrite à la release.
+- Branch from `develop` and target `develop`. `master` follows releases.
+- One pull request covers one topic.
+- Short commit messages in the present tense that describe the change (changelog style).
+- Tests and lint pass (CI runs them).
+- Do not add a changelog entry: it is written at release time.
 
-En contribuant, tu acceptes que ta contribution soit publiée sous la [licence MIT](LICENSE).
+By contributing, you agree that your contribution is published under the [MIT license](LICENSE).

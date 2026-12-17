@@ -1,11 +1,11 @@
 # Yak
 
-Suivi hebdomadaire (tâches + temps passé), chiffré de bout en bout.
+Weekly tracker (tasks and time spent), end-to-end encrypted.
 
-- Répondre en français ; UI en français ; code et commentaires en anglais.
-- bun (jamais npm). Tests : `bunx vitest run`. Dev : `bun dev`.
-- SQLite via Drizzle ; migrations générées avec `bunx drizzle-kit generate`, appliquées automatiquement au démarrage (`src/lib/db/client.ts`).
-- Le serveur ne stocke que des blobs chiffrés (`env_blobs`). Les fonctions serveur qui touchent la db la prennent en paramètre (injectables en test avec `createDb(":memory:")`, voir `src/lib/server/env-blobs.ts`).
-- Repo public : aucun nom de client, d'hôte ou de chemin d'infra, aucune adresse email. Exemples neutres (acme, globex, initech).
-- better-sqlite3 crashe sous le runtime Bun : toujours exécuter Next et les scripts qui touchent la db sous Node (le Dockerfile build sous node:24-slim pour cette raison).
-- shadcn/ui basé sur Base UI : composition de boutons via `render={...}` + `nativeButton={false}`, pas de `asChild`.
+- Reply to the user in French. UI in French. Documentation, code and comments in English.
+- bun (never npm). Tests: `bunx vitest run`. Dev: `bun dev`.
+- SQLite through Drizzle. Migrations generated with `bunx drizzle-kit generate`, applied automatically at startup (`src/lib/db/client.ts`).
+- The server only stores encrypted blobs (`env_blobs`). Server functions that touch the db take it as a parameter (injectable in tests with `createDb(":memory:")`, see `src/lib/server/env-blobs.ts`).
+- Public repo: no client, host or infra path names, no email addresses. Neutral examples (acme, globex, initech).
+- better-sqlite3 crashes under the Bun runtime: always run Next and db scripts under Node (the Dockerfile builds on node:24-slim for this reason).
+- shadcn/ui on Base UI: compose buttons with `render={...}` and `nativeButton={false}`, no `asChild`.
