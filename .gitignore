@@ -52,3 +52,6 @@ data/
 
 # Local agent workspaces
 /.superpowers/
+
+# Local agent instructions
+CLAUDE.md
