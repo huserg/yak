@@ -29,7 +29,7 @@ Drizzle migrations are generated with `bunx drizzle-kit generate` and applied at
 
 ## Conventions
 
-- The interface is in French. Documentation, code, comments and commit messages are in English.
+- Documentation, code, comments and commit messages in English.
 - All data stays encrypted on the client: the server only receives and stores encrypted blobs.
   A contribution must never send plaintext data to the server.
 - The derivation constants in `src/lib/env/crypto.ts` never change: changing them would make

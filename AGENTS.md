@@ -2,7 +2,7 @@
 
 Weekly tracker (tasks and time spent), end-to-end encrypted.
 
-- UI in French. Documentation, code, comments and commit messages in English.
+- Documentation, code, comments and commit messages in English.
 - bun (never npm). Tests: `bunx vitest run`. Dev: `bun dev`.
 - SQLite through Drizzle. Migrations generated with `bunx drizzle-kit generate`, applied automatically at startup (`src/lib/db/client.ts`).
 - The server only stores encrypted blobs (`env_blobs`). Server functions that touch the db take it as a parameter (injectable in tests with `createDb(":memory:")`, see `src/lib/server/env-blobs.ts`).

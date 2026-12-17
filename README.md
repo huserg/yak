@@ -3,7 +3,7 @@
 > Yak shaving... or not!
 
 Weekly tracker: tasks by project with automatic carry-over, quick time entry (`1h acme pos`),
-a recap to copy into Float and a Monday summary. The interface is in French.
+a recap to copy into Float and a Monday summary.
 
 ## Requirements
 
