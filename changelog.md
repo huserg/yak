@@ -1,5 +1,9 @@
 # Changelog
 
+## 2651k — 2026-12-17
+
+- Documentation in English, project rules for agents in `AGENTS.md`
+
 ## 2651j — 2026-12-16
 
 - Home page: new headline and pitch, a setup block for AI agents (CLI, MCP
